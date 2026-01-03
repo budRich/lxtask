@@ -1,3 +1,4 @@
+autom4te.cache/
 *~
 *.o
 *.gmo
@@ -12,7 +13,7 @@ depcomp
 missing
 configure
 install-sh
-po/.intltool-merge-cache
+po/.intltool-merge-cache*
 po/Makefile.in.in
 po/LINGUAS
 po/POTFILES
