@@ -29,13 +29,6 @@
 
 extern guint rID;
 
-void on_button3_toggled_event(GtkButton *button, GdkEventButton *event)
-{
-    full_view = !full_view;
-    gtk_button_set_label(button, details());
-    change_list_store_view();
-}
-
 gboolean on_treeview1_button_press_event(GtkButton *button, GdkEventButton *event)
 {
     if (event->button == 3 && event->type == GDK_BUTTON_PRESS)

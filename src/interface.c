@@ -70,9 +70,7 @@ GtkWidget* create_main_window (void)
     GtkWidget *vbox1;
     GtkWidget *bbox1;
     GtkWidget *scrolledwindow1;
-    GtkWidget *button1;
  //   GtkWidget *button2;
-    GtkWidget *button3;
 
     GtkWidget *system_info_box;
     GtkWidget *alignment;
@@ -133,7 +131,6 @@ GtkWidget* create_main_window (void)
 
     system_info_box = gtk_hbox_new (FALSE, 5);
     gtk_widget_show (system_info_box);
-    // gtk_box_pack_start (GTK_BOX (vbox1), system_info_box, FALSE, TRUE, 0);
 
     cpu_usage_progress_bar_box = gtk_event_box_new ();
     cpu_usage_progress_bar = gtk_progress_bar_new ();
@@ -178,27 +175,10 @@ GtkWidget* create_main_window (void)
     create_taskpopup(accel_group);
 
     gtk_box_pack_start(GTK_BOX(vbox1), system_info_box, FALSE, TRUE, 0);
-    // bbox1 = gtk_table_new(1, 2, FALSE);
-    bbox1 = gtk_hbutton_box_new();
-    gtk_box_pack_start(GTK_BOX(vbox1), bbox1, FALSE, TRUE, 0);
-    // gtk_widget_show (bbox1);
-
-    button3 = gtk_button_new_with_label(details());
-    gtk_button_set_focus_on_click(GTK_BUTTON(button3), FALSE);
-    gtk_widget_show (button3);
-    gtk_table_attach(GTK_TABLE(bbox1), button3, 0, 1, 0, 1, GTK_FILL, GTK_FILL, 0, 0);
-
-    button1 = gtk_button_new_from_stock ("gtk-quit");
-    alignment = gtk_alignment_new(1, 0.5, 0, 0);
-    gtk_container_add(GTK_CONTAINER(alignment), button1);
-    gtk_table_attach(GTK_TABLE(bbox1), alignment, 1, 2, 0, 1, GTK_FILL | GTK_EXPAND, GTK_FILL, 0, 0);
-    gtk_widget_show_all(alignment);
 
     g_signal_connect ((gpointer) window, "destroy", G_CALLBACK (on_quit), NULL);
     g_signal_connect_swapped ((gpointer) treeview, "button-press-event", G_CALLBACK(on_treeview1_button_press_event), NULL);
     g_signal_connect(treeview, "popup-menu", G_CALLBACK(on_treeview_popup_menu), NULL);
-    g_signal_connect ((gpointer) button1, "clicked",  G_CALLBACK (on_quit),  NULL);
-    g_signal_connect ((gpointer) button3, "clicked",  G_CALLBACK (on_button3_toggled_event),  NULL);
 
     return window;
 }
