@@ -162,7 +162,12 @@ void on_show_tasks_toggled (GtkMenuItem *menuitem, gpointer data)
         show_root_tasks = gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(menuitem));
     else if(uid == -1)
         show_other_tasks = gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(menuitem));
-    else {
+    else if(uid == -2) {
+        full_view = !full_view;
+        change_list_store_view();
+        return;
+    }
+    else if(uid == -3) {
 
 	show_full_path = gtk_check_menu_item_get_active(GTK_CHECK_MENU_ITEM(menuitem));
         change_full_path();
