@@ -53,7 +53,7 @@ gint column_width[N_COLS];
 #define GLADE_HOOKUP_OBJECT_NO_REF(component,widget,name) \
   g_object_set_data (G_OBJECT (component), name, widget)
 
-void show_preferences(void);
+void show_preferences(GtkWidget *item, gpointer window);
 extern gint refresh_interval;
 extern guint rID;
 GtkWidget *refresh_spin;
@@ -108,7 +108,7 @@ GtkWidget* create_main_window (void)
 	item = gtk_menu_item_new_with_mnemonic( _("_View") );
 	gtk_menu_shell_append( (GtkMenuShell*)menubar, item );
 
-	menu = create_mainmenu();
+	menu = create_mainmenu(window);
 	gtk_menu_item_set_submenu(GTK_MENU_ITEM (item), menu );
 
 	item = gtk_menu_item_new_with_mnemonic( _("_Help") );
@@ -119,7 +119,7 @@ GtkWidget* create_main_window (void)
     item= gtk_image_menu_item_new_from_stock ("gtk-about", NULL);
     gtk_widget_show (item);
     gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
-    g_signal_connect ((gpointer) item, "activate", G_CALLBACK (show_about_dialog), NULL);
+    g_signal_connect ((gpointer) item, "activate", G_CALLBACK (show_about_dialog), window);
 
 	gtk_widget_show_all( menubar );
 
@@ -172,7 +172,7 @@ GtkWidget* create_main_window (void)
 
     gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(list_store), COLUMN_TIME, GTK_SORT_DESCENDING);
 
-    create_taskpopup(accel_group);
+    create_taskpopup(accel_group, window);
 
     gtk_box_pack_start(GTK_BOX(vbox1), system_info_box, FALSE, TRUE, 0);
 
@@ -296,7 +296,7 @@ void create_list_store(void)
     change_list_store_view();
 }
 
-void create_taskpopup (GtkAccelGroup *accel_group)
+void create_taskpopup (GtkAccelGroup *accel_group, GtkWidget *window)
 {
     GtkWidget *menu_item;
 
@@ -317,14 +317,14 @@ void create_taskpopup (GtkAccelGroup *accel_group)
         GDK_KEY_Delete, (GdkModifierType) 0, GTK_ACCEL_VISIBLE);
     gtk_widget_show (menu_item);
     gtk_container_add (GTK_CONTAINER (taskpopup), menu_item);
-    g_signal_connect ((gpointer) menu_item, "activate", G_CALLBACK (handle_task_menu), "TERM");
+    g_signal_connect ((gpointer) menu_item, "activate", G_CALLBACK (handle_task_term), window);
 
     menu_item = gtk_menu_item_new_with_mnemonic (_("Kill"));
     gtk_widget_add_accelerator(menu_item, "activate", accel_group,
         GDK_KEY_Delete, GDK_SHIFT_MASK, GTK_ACCEL_VISIBLE);
     gtk_widget_show (menu_item);
     gtk_container_add (GTK_CONTAINER (taskpopup), menu_item);
-    g_signal_connect ((gpointer) menu_item, "activate", G_CALLBACK (handle_task_menu), "KILL");
+    g_signal_connect ((gpointer) menu_item, "activate", G_CALLBACK (handle_task_kill), window);
 
     menu_item = gtk_menu_item_new_with_mnemonic ( _("Priority") );
     gtk_menu_item_set_submenu((gpointer) menu_item, create_prio_submenu());
@@ -365,7 +365,7 @@ GtkWidget *create_prio_submenu(void)
     return prio_submenu;
 }
 
-GtkWidget* create_mainmenu (void)
+GtkWidget* create_mainmenu (GtkWidget *window)
 {
     GtkWidget *mainmenu;
 //    GtkWidget *info1;
@@ -419,7 +419,7 @@ GtkWidget* create_mainmenu (void)
     gtk_menu_shell_append(GTK_MENU_SHELL(mainmenu), separator1);
 
     preferences1 = gtk_image_menu_item_new_from_stock(GTK_STOCK_PREFERENCES, NULL);
-    g_signal_connect(G_OBJECT (preferences1), "activate", G_CALLBACK (show_preferences), NULL);
+    g_signal_connect(G_OBJECT (preferences1), "activate", G_CALLBACK (show_preferences), window);
     gtk_widget_show(preferences1);
     gtk_menu_shell_append(GTK_MENU_SHELL(mainmenu), preferences1);
 
@@ -435,7 +435,7 @@ GtkWidget* create_mainmenu (void)
     return mainmenu;
 }
 
-void show_about_dialog(void)
+void show_about_dialog(GtkWidget *item, gpointer window)
 {
     GtkWidget * about_dlg;
     const gchar *authors[] =
@@ -468,7 +468,7 @@ void show_about_dialog(void)
     gtk_about_dialog_set_website ( (GtkAboutDialog*)about_dlg, "http://lxde.org/" );
     gtk_about_dialog_set_authors ( (GtkAboutDialog*)about_dlg, authors );
     gtk_about_dialog_set_translator_credits ( (GtkAboutDialog*)about_dlg, translators );
-    /*gtk_window_set_transient_for( (GtkWindow*) about_dlg, GTK_WINDOW( this ) );*/
+    gtk_window_set_transient_for(GTK_WINDOW (about_dlg), GTK_WINDOW (window));
 
     gtk_dialog_run( ( GtkDialog*)about_dlg );
     gtk_widget_destroy( about_dlg );
@@ -696,7 +696,7 @@ void apply_prefs()
 }
 
 
-void show_preferences(void)
+void show_preferences(GtkWidget *item, gpointer window)
 {
     GtkWidget *dlg;
     GtkWidget *c_area;
@@ -713,6 +713,7 @@ void show_preferences(void)
     c_area = GTK_DIALOG(dlg)->vbox;
 #endif
 
+    gtk_window_set_transient_for(GTK_WINDOW (dlg), GTK_WINDOW (window));
     gtk_box_pack_start(GTK_BOX (c_area), notebook, TRUE, TRUE, 0);
     gtk_notebook_append_page(GTK_NOTEBOOK (notebook), general_box, gtk_label_new(_("General")));
     gtk_box_pack_start(GTK_BOX (refresh_box), gtk_label_new(_("Refresh rate (seconds):")), TRUE, TRUE, 0);

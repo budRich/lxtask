@@ -90,6 +90,66 @@ gboolean on_treeview_popup_menu (GtkWidget *widget, gpointer user_data)
     return FALSE;
 }
 
+void handle_task_term(GtkWidget *widget, gpointer window)
+{
+    GtkTreeModel *model;
+    GtkTreeIter iter;
+
+    if (gtk_tree_selection_get_selected(selection, &model, &iter))
+    {
+        gint task_action = SIGNAL_NO;
+
+        if(confirm(_("Really terminate the task?"), GTK_RESPONSE_YES,window))
+            task_action = SIGNAL_TERM;
+
+        if(task_action != SIGNAL_NO)
+        {
+            gchar *task_id = "";
+
+            gtk_tree_model_get(model, &iter, COLUMN_PID, &task_id, -1);
+            if(atoi(task_id)==getpid() && task_action==SIGNAL_STOP)
+            {
+                show_error(_("Can't stop process self"));
+            }
+            else
+            {
+                send_signal_to_task(atoi(task_id), task_action);
+                refresh_task_list();
+            }
+        }
+    }
+}
+
+void handle_task_kill(GtkWidget *widget, gpointer window)
+{
+    GtkTreeModel *model;
+    GtkTreeIter iter;
+
+    if (gtk_tree_selection_get_selected(selection, &model, &iter))
+    {
+        gint task_action = SIGNAL_NO;
+
+        if(confirm(_("Really kill the task?"), GTK_RESPONSE_NO,window))
+            task_action = SIGNAL_KILL;
+
+        if(task_action != SIGNAL_NO)
+        {
+            gchar *task_id = "";
+
+            gtk_tree_model_get(model, &iter, COLUMN_PID, &task_id, -1);
+            if(atoi(task_id)==getpid() && task_action==SIGNAL_STOP)
+            {
+                show_error(_("Can't stop process self"));
+            }
+            else
+            {
+                send_signal_to_task(atoi(task_id), task_action);
+                refresh_task_list();
+            }
+        }
+    }
+}
+
 void handle_task_menu(GtkWidget *widget, gchar *signal)
 {
     GtkTreeModel *model;
@@ -101,14 +161,6 @@ void handle_task_menu(GtkWidget *widget, gchar *signal)
 
         switch(signal[0])
         {
-            case 'K':
-                if(confirm(_("Really kill the task?"), GTK_RESPONSE_NO))
-                    task_action = SIGNAL_KILL;
-                break;
-            case 'T':
-                if(confirm(_("Really terminate the task?"), GTK_RESPONSE_YES))
-                    task_action = SIGNAL_TERM;
-                break;
             case 'S':
                 task_action = SIGNAL_STOP;
                 break;

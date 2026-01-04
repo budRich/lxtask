@@ -45,7 +45,7 @@ void show_error( const char* format, ... )
     gtk_widget_destroy( dlg );
 }
 
-gboolean confirm( const char* question, gint response )
+gboolean confirm( const char* question, gint response, gpointer window )
 {
     GtkWidget* dlg;
     int ret;
@@ -53,6 +53,7 @@ gboolean confirm( const char* question, gint response )
                                               GTK_MESSAGE_QUESTION,
                                               GTK_BUTTONS_YES_NO,
                                               "%s", question );
+    gtk_window_set_transient_for(GTK_WINDOW (dlg), GTK_WINDOW (window));
     gtk_window_set_title( (GtkWindow*)dlg, _("Confirm") );
     gtk_dialog_set_default_response((GtkDialog *) dlg, response);
     ret = gtk_dialog_run( (GtkDialog*)dlg );
@@ -60,7 +61,6 @@ gboolean confirm( const char* question, gint response )
 
     return ret == GTK_RESPONSE_YES;
 }
-
 char* size_to_string( char* buf, guint64 size )
 {
     char * unit;
