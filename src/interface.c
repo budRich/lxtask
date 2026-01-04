@@ -444,6 +444,8 @@ void show_about_dialog(GtkWidget *item, gpointer window)
         "Jan Dlabal <dlabaljan@gmail.com>",
         _("LXTask is derived from Xfce4 Task Manager by:\n"
         "  * Johannes Zellner <webmaster@nebulon.de>"),
+        "",
+        "budRich of budlabs: interface improvements (fork)",
         NULL
     };
     /* TRANSLATORS: Replace this string with your names, one name per line. */
@@ -454,7 +456,11 @@ void show_about_dialog(GtkWidget *item, gpointer window)
     about_dlg = gtk_about_dialog_new ();
 
     gtk_container_set_border_width ( ( GtkContainer*)about_dlg , 2 );
-    gtk_about_dialog_set_version ( (GtkAboutDialog*)about_dlg, VERSION );
+    /* inside show_about_dialog() */
+    gchar *full_version = g_strconcat(VERSION, " (budRich fork)", NULL);
+    gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(about_dlg), full_version);
+    g_free(full_version);          /* clean up after the dialog is shown */
+    // gtk_about_dialog_set_version ( (GtkAboutDialog*)about_dlg, VERSION );
 #if !GTK_CHECK_VERSION(2,12,0)
     gtk_about_dialog_set_name ( (GtkAboutDialog*)about_dlg, _( "LXTask" ) );
 #else
